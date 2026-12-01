@@ -75,7 +75,8 @@ backend/.venv/bin/pytest -v
 ```
 *(Configured via `pytest.ini` with `pythonpath = backend` and `testpaths = backend/tests`.)*
 
-### 5. Docker Compose
+### 5. Docker Compose (One-Command Start)
 ```bash
 docker compose up --build
 ```
+Open `http://localhost:3000` (no secret API keys required; runs in `PROVIDER_MODE=mock` by default with Nginx proxying `/api/` and `/health` to the FastAPI backend).

@@ -32,6 +32,10 @@ class WisprFlowASR(ASRProvider):
     def _mint_backend_jwt(self) -> str:
         """Mint a short-lived backend JWT when JWT secret is configured."""
         if not self.jwt_secret:
+            if not self.api_key:
+                raise RuntimeError(
+                    "Wispr Flow API key not set. Set WISPR_FLOW_API_KEY or use PROVIDER_MODE=mock."
+                )
             return self.api_key
         now = int(time.time())
         payload = {"iat": now, "exp": now + 300, "scope": "voice_dictation"}

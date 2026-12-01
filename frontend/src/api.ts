@@ -1,8 +1,8 @@
 import type { GeneratedDocResponse, TurnResponse } from "./types";
 
 const API_BASE =
-  (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL ||
-  "http://localhost:8000";
+  (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL ??
+  "";
 
 export function fullDocUrl(relativePath: string): string {
   return `${API_BASE}${relativePath}`;

@@ -106,6 +106,10 @@ async def health():
         "provider_mode": settings.PROVIDER_MODE,
         "target_lang": settings.TARGET_LANG,
         "ttl_seconds": settings.SESSION_TTL_SECONDS,
+        "keys_configured": {
+            "wispr_flow": bool(settings.WISPR_FLOW_API_KEY or settings.WISPR_FLOW_JWT_SECRET),
+            "llm": bool(settings.LLM_API_KEY),
+        },
     }
 
 
