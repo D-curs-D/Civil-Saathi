@@ -369,7 +369,7 @@ def build_presentation(output_path: Path) -> Path:
         "Authoritative RBI Knowledge Base (data/rbi_pdfs/)",
         [
             "- rbios_2026_scheme.md (4 Clauses):",
-            "  * Clause 3: 100% cost-free filing (no lawyer/middleman), cms.rbi.org.in & Toll-Free 14448.",
+            "  * Clause 3: 100% cost-free filing (no lawyer/middleman), official RBI CMS portal & Toll-Free 14448.",
             "  * Clause 10: Mandatory prior written bank complaint + 30-day wait (or rejection) + 90-day escalation window.",
             "  * Clause 14: Binding Award + compensation up to Rs. 3 lakh for harassment, expenses, and loss of time.",
             "  * Clause 16(1): Non-appealable rejection if Clause 10 fails.",
