@@ -1,0 +1,23 @@
+[
+  {"ifsc": "SBIN0000125", "bank": "State Bank of India", "branch": "Lucknow Main", "city": "Lucknow", "district": "Lucknow", "state": "Uttar Pradesh", "address": "Moti Mahal Marg, Hazratganj, Lucknow"},
+  {"ifsc": "SBIN0000199", "bank": "State Bank of India", "branch": "Varanasi Main", "city": "Varanasi", "district": "Varanasi", "state": "Uttar Pradesh", "address": "Kutchery Road, Varanasi"},
+  {"ifsc": "SBIN0000105", "bank": "State Bank of India", "branch": "Kanpur Main", "city": "Kanpur", "district": "Kanpur Nagar", "state": "Uttar Pradesh", "address": "Mall Road, Kanpur"},
+  {"ifsc": "SBIN0000006", "bank": "State Bank of India", "branch": "Prayagraj Main", "city": "Prayagraj", "district": "Prayagraj", "state": "Uttar Pradesh", "address": "Kutchery Road, Prayagraj"},
+  {"ifsc": "SBIN0001308", "bank": "State Bank of India", "branch": "Bhopal Main", "city": "Bhopal", "district": "Bhopal", "state": "Madhya Pradesh", "address": "TT Nagar, Bhopal"},
+  {"ifsc": "SBIN0000387", "bank": "State Bank of India", "branch": "Indore Main", "city": "Indore", "district": "Indore", "state": "Madhya Pradesh", "address": "Yeshwant Niwas Road, Indore"},
+  {"ifsc": "SBIN0000390", "bank": "State Bank of India", "branch": "Jabalpur Main", "city": "Jabalpur", "district": "Jabalpur", "state": "Madhya Pradesh", "address": "Civil Lines, Jabalpur"},
+  {"ifsc": "SBIN0000377", "bank": "State Bank of India", "branch": "Gwalior Main", "city": "Gwalior", "district": "Gwalior", "state": "Madhya Pradesh", "address": "Bada, Lashkar, Gwalior"},
+  {"ifsc": "PUNB0030100", "bank": "Punjab National Bank", "branch": "Hazratganj Lucknow", "city": "Lucknow", "district": "Lucknow", "state": "Uttar Pradesh", "address": "MG Marg, Hazratganj, Lucknow"},
+  {"ifsc": "PUNB0047400", "bank": "Punjab National Bank", "branch": "Chowk Varanasi", "city": "Varanasi", "district": "Varanasi", "state": "Uttar Pradesh", "address": "Chowk, Varanasi"},
+  {"ifsc": "PUNB0025300", "bank": "Punjab National Bank", "branch": "The Mall Kanpur", "city": "Kanpur", "district": "Kanpur Nagar", "state": "Uttar Pradesh", "address": "The Mall, Kanpur"},
+  {"ifsc": "PUNB0004600", "bank": "Punjab National Bank", "branch": "Marwari Road Bhopal", "city": "Bhopal", "district": "Bhopal", "state": "Madhya Pradesh", "address": "Marwari Road, Bhopal"},
+  {"ifsc": "BARB0LUCKNOW", "bank": "Bank of Baroda", "branch": "Lucknow Main", "city": "Lucknow", "district": "Lucknow", "state": "Uttar Pradesh", "address": "Hazratganj, Lucknow"},
+  {"ifsc": "BARB0VARANA", "bank": "Bank of Baroda", "branch": "Godowlia Varanasi", "city": "Varanasi", "district": "Varanasi", "state": "Uttar Pradesh", "address": "Godowlia, Varanasi"},
+  {"ifsc": "BARB0INDORE", "bank": "Bank of Baroda", "branch": "MT Cloth Market Indore", "city": "Indore", "district": "Indore", "state": "Madhya Pradesh", "address": "MT Cloth Market, Indore"},
+  {"ifsc": "UBIN0530166", "bank": "Union Bank of India", "branch": "Hazratganj Lucknow", "city": "Lucknow", "district": "Lucknow", "state": "Uttar Pradesh", "address": "Hazratganj, Lucknow"},
+  {"ifsc": "UBIN0530280", "bank": "Union Bank of India", "branch": "Prayagraj Civil Lines", "city": "Prayagraj", "district": "Prayagraj", "state": "Uttar Pradesh", "address": "Mahatma Gandhi Marg, Prayagraj"},
+  {"ifsc": "UBIN0531031", "bank": "Union Bank of India", "branch": "Bhopal Hamidia Road", "city": "Bhopal", "district": "Bhopal", "state": "Madhya Pradesh", "address": "Hamidia Road, Bhopal"},
+  {"ifsc": "CNRB0000756", "bank": "Canara Bank", "branch": "Hazratganj Lucknow", "city": "Lucknow", "district": "Lucknow", "state": "Uttar Pradesh", "address": "Hazratganj, Lucknow"},
+  {"ifsc": "CNRB0001812", "bank": "Canara Bank", "branch": "Gwalior Lashkar", "city": "Gwalior", "district": "Gwalior", "state": "Madhya Pradesh", "address": "Lashkar, Gwalior"},
+  {"ifsc": "CNRB0001389", "bank": "Canara Bank", "branch": "Jabalpur Civic Centre", "city": "Jabalpur", "district": "Jabalpur", "state": "Madhya Pradesh", "address": "Civic Centre, Jabalpur"}
+]

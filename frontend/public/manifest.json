@@ -1,0 +1,10 @@
+{
+  "name": "नागरिक अधिकार सहायक (Rights Copilot)",
+  "short_name": "Rights Copilot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF5",
+  "theme_color": "#003399",
+  "lang": "hi-IN",
+  "icons": []
+}
