@@ -1,69 +1,87 @@
-"""Tests for Grounded Legal RAG, RB-IOS Clause 10/16 admissibility, and Document Generators."""
+"""Phase 2 Verification Tests: Hybrid RAG, RB-IOS 2026 Clause 10/14/16, Unicode PDF & Grievance."""
 
 from datetime import datetime, timedelta
 from pathlib import Path
+import fitz
 
-from app.core.fsm import check_rbios_admissibility
 from app.core.schemas import KYCUpdateForm, RBIOSGrievanceForm
+from app.core.session_store import EphemeralSessionStore
 from app.documents.grievance_gen import generate_grievance_package
 from app.documents.pdf_filler import fill_kyc_pdf
 from app.rag.ingest import ingest_to_qdrant
-from app.rag.retriever import LegalRetriever
+from app.rag.retriever import LegalRetriever, check_rbios_admissibility
 
 
 def test_rag_ingest_and_cited_retrieval():
     from qdrant_client import QdrantClient
 
     client = QdrantClient(":memory:")
-    count = ingest_to_qdrant(client=client, collection_name="test_rbi")
-    assert count >= 6
+    count = ingest_to_qdrant(client=client, collection_name="test_rbi_v2")
+    assert count >= 7
 
     retriever = LegalRetriever(min_score=0.72)
-    citations, top_score = retriever.retrieve("My bank account is frozen for KYC update, senior citizen")
-    assert top_score >= 0.72
-    assert len(citations) >= 1
-    assert citations[0].document_name
-    assert citations[0].clause_id
-    assert citations[0].effective_date
+    res = retriever.retrieve("My bank account is frozen for re-KYC update, senior citizen doorstep")
+    assert res.is_refusal is False
+    assert res.top_score >= 0.72
+    assert len(res.citations) >= 1
+    assert res.citations[0].document_name
+    assert res.citations[0].clause_id
+    assert res.citations[0].effective_date
 
 
-def test_rag_out_of_domain_triggers_threshold_refusal():
+def test_out_of_scope_hindi_query_triggers_safe_refusal():
     retriever = LegalRetriever(min_score=0.72)
-    citations, top_score = retriever.retrieve("How do I renew my international passport or file crypto tax?")
-    assert top_score < 0.72
-    assert citations == []
+    res = retriever.retrieve("जमीन की रजिस्ट्री कैसे करवाएं")
+    assert res.is_refusal is True
+    assert res.top_score < 0.72
+    assert res.citations == []
+    assert "14448" in res.refusal_message_hi
 
 
-def test_rbios_clause_10_premature_ombudsman_blocked():
-    # Case 1: No prior bank complaint
-    adm1, _, _ = check_rbios_admissibility({"prior_complaint_filed": False, "bank_reply_status": "not_filed"})
-    assert adm1 is False
-
-    # Case 2: Prior complaint filed only 10 days ago with no reply -> blocked
+def test_rbios_10_days_auto_downgrades_to_level1_bank_branch():
     ten_days_ago = (datetime.now() - timedelta(days=10)).strftime("%d/%m/%Y")
-    adm2, _, _ = check_rbios_admissibility(
-        {"prior_complaint_filed": True, "bank_reply_status": "no_reply", "prior_complaint_date": ten_days_ago}
+    res = check_rbios_admissibility(
+        written_complaint_filed=True,
+        bank_complaint_date=ten_days_ago,
+        bank_replied_unsatisfied=False,
     )
-    assert adm2 is False
+    assert res.escalation_level == "LEVEL_1_BANK_BRANCH"
+    assert res.is_admissible_for_ombudsman is False
+    assert res.limitation_warning is False
+    assert "RB-IOS-2026-Clause-10" in res.cited_clauses
 
-    # Case 3: Prior complaint filed 35 days ago with no reply -> admissible
-    thirty_five_days_ago = (datetime.now() - timedelta(days=35)).strftime("%d/%m/%Y")
-    adm3, _, _ = check_rbios_admissibility(
-        {"prior_complaint_filed": True, "bank_reply_status": "no_reply", "prior_complaint_date": thirty_five_days_ago}
+
+def test_rbios_32_days_no_reply_approves_level2_ombudsman_with_clause_10():
+    thirty_two_days_ago = (datetime.now() - timedelta(days=32)).strftime("%d/%m/%Y")
+    res = check_rbios_admissibility(
+        written_complaint_filed=True,
+        bank_complaint_date=thirty_two_days_ago,
+        bank_replied_unsatisfied=False,
     )
-    assert adm3 is True
+    assert res.escalation_level == "LEVEL_2_RBI_OMBUDSMAN"
+    assert res.is_admissible_for_ombudsman is True
+    assert res.limitation_warning is False
+    assert "RB-IOS-2026-Clause-10" in res.cited_clauses
+    assert "3 lakh" in res.message_en or "₹3 लाख" in res.message_hi
 
-    # Case 4: Bank rejected complaint -> admissible immediately
-    adm4, _, _ = check_rbios_admissibility(
-        {"prior_complaint_filed": True, "bank_reply_status": "rejected"}
+
+def test_rbios_95_days_rejected_triggers_90_day_limitation_warning():
+    ninety_five_days_ago = (datetime.now() - timedelta(days=95)).strftime("%d/%m/%Y")
+    res = check_rbios_admissibility(
+        written_complaint_filed=True,
+        bank_complaint_date=ninety_five_days_ago,
+        bank_replied_unsatisfied=True,
     )
-    assert adm4 is True
+    assert res.limitation_warning is True
+    assert "90" in res.message_hi
+    assert "90" in res.message_en
 
 
-def test_kyc_pdf_filler_and_grievance_generator(tmp_path: Path):
+def test_kyc_pdf_mixed_devanagari_english_flattened_and_non_editable():
+    sid = "test-phase2-kyc-pdf"
     kyc_form = KYCUpdateForm(
-        full_name="Ram Prakash Sharma",
-        father_or_spouse_name="Mohan Lal Sharma",
+        full_name="राम प्रकाश शर्मा (Ram Prakash Sharma)",
+        father_or_spouse_name="श्री मोहन लाल शर्मा",
         date_of_birth="15/08/1952",
         account_number="123456789012",
         ifsc_code="SBIN0000125",
@@ -71,18 +89,38 @@ def test_kyc_pdf_filler_and_grievance_generator(tmp_path: Path):
         branch_name="Lucknow Main",
         mobile_number="9876543210",
         pincode="226001",
-        village_or_locality="Hazratganj",
-        tehsil="Lucknow",
+        village_or_locality="हज़रतगंज (Hazratganj)",
+        tehsil="लखनऊ",
         district="Lucknow",
         state="Uttar Pradesh",
         id_type="Aadhaar",
         id_number_last4="4321",
         senior_citizen_flag=True,
     )
-    pdf_out = fill_kyc_pdf(kyc_form, tmp_path / "kyc_filled.pdf")
+    pdf_out = fill_kyc_pdf(kyc_form, session_id=sid)
     assert pdf_out.exists()
+    assert "copilot_artifacts" in str(pdf_out)
     assert pdf_out.stat().st_size > 1000
 
+    # Verify flattened PDF has zero editable AcroForm widgets remaining
+    doc = fitz.open(str(pdf_out))
+    total_widgets = sum(len(list(page.widgets())) for page in doc)
+    extracted_text = "\n".join(page.get_text() for page in doc)
+    doc.close()
+
+    assert total_widgets == 0
+    assert "123456789012" in extracted_text
+    assert "SBIN0000125" in extracted_text
+    assert "□" not in extracted_text
+
+    # Verify session delete wipes copilot_artifacts/{session_id}
+    store = EphemeralSessionStore(redis_url="")
+    store.create_session(sid)
+    assert store.delete_session(sid) is True
+    assert not pdf_out.parent.exists()
+
+
+def test_grievance_generator_level1_and_level2_with_tts_checklist(tmp_path: Path):
     grievance_form = RBIOSGrievanceForm(
         full_name="Sita Devi",
         mobile_number="9876543210",
@@ -98,8 +136,9 @@ def test_kyc_pdf_filler_and_grievance_generator(tmp_path: Path):
         grievance_summary="Unauthorized ATM withdrawal of Rs 5000 not reversed after 30 days.",
     )
     pkg = generate_grievance_package(grievance_form, is_level2=True, output_dir=tmp_path / "grievance")
-    assert pkg.level == "LEVEL_2_OMBUDSMAN"
-    assert "Ombudsman" in pkg.english_letter
-    assert "आरबीआई लोकपाल" in pkg.hindi_letter
-    assert "14448" in pkg.checklist_hi
+    assert pkg.escalation_level == "LEVEL_2_RBI_OMBUDSMAN"
+    assert "Clause 14" in pkg.english_letter
+    assert "3,00,000" in pkg.english_letter
+    assert "आरबीआई लोकपाल" in pkg.hindi_summary_text
+    assert "एक चार चार चार आठ" in pkg.checklist_tts_text
     assert pkg.pdf_path.exists()

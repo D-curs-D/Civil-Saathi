@@ -174,49 +174,21 @@ def classify_workflow(text_en_or_hi: str) -> Optional[WorkflowType]:
 
 
 def check_rbios_admissibility(slots: dict[str, Any], reference_date: Optional[datetime] = None) -> tuple[bool, str, str]:
-    """
-    Deterministic RB-IOS 2026 Clause 10 & Clause 16 admissibility checker.
-    Returns (is_admissible_for_level2_ombudsman, reason_hi, reason_en).
-    """
+    """Delegate RB-IOS 2026 Clause 10/16 admissibility check to rag.retriever."""
+    from app.rag.retriever import check_rbios_admissibility as _check
+
     prior_filed = bool(slots.get("prior_complaint_filed", False))
     reply_status = slots.get("bank_reply_status", "not_filed")
     complaint_date_str = slots.get("prior_complaint_date")
+    replied_unsatisfied = reply_status in {"rejected", "unsatisfactory"}
 
-    if not prior_filed or reply_status == "not_filed":
-        return (
-            False,
-            "RB-IOS नियम Clause 10 के अनुसार, सीधे RBI लोकपाल (Level-2) में जाने से पहले अपने बैंक को लिखित शिकायत देना अनिवार्य है। हम आपके लिए अभी बैंक शिकायत पत्र (Level-1) तैयार कर रहे हैं।",
-            "Under RB-IOS Clause 10, you must first file a written complaint with your bank before escalating to the RBI Ombudsman. We will draft your Level-1 Bank Complaint.",
-        )
-
-    if reply_status in {"rejected", "unsatisfactory"}:
-        return (
-            True,
-            "आपकी शिकायत RBI लोकपाल (Level-2) के लिए पात्र है क्योंकि बैंक ने शिकायत खारिज की है या जवाब संतोषजनक नहीं है।",
-            "Your complaint is admissible for the RBI Ombudsman (Level-2) as the bank rejected it or gave an unsatisfactory reply.",
-        )
-
-    # reply_status == "no_reply" -> check 30-day wait
-    if complaint_date_str:
-        try:
-            comp_dt = datetime.strptime(complaint_date_str, "%d/%m/%Y")
-            now_dt = reference_date or datetime.now()
-            days_elapsed = (now_dt - comp_dt).days
-            if days_elapsed < 30:
-                remaining = 30 - days_elapsed
-                return (
-                    False,
-                    f"RB-IOS Clause 10 के अनुसार बैंक शिकायत के बाद 30 दिन प्रतीक्षा करना जरूरी है। अभी {days_elapsed} दिन हुए हैं ({remaining} दिन बाकी हैं)। अभी Level-1 रिमाइंडर/बैंक पत्र तैयार होगा।",
-                    f"Under RB-IOS Clause 10, 30 days must elapse after the bank complaint ({days_elapsed} days elapsed, {remaining} days remaining). Level-2 Ombudsman escalation is blocked until 30 days pass.",
-                )
-        except ValueError:
-            pass
-
-    return (
-        True,
-        "बैंक शिकायत को 30 दिन से अधिक हो चुके हैं और कोई जवाब नहीं मिला है। आप RBI लोकपाल (Level-2) में शिकायत कर सकते हैं।",
-        "Over 30 days have elapsed with no reply from the bank. Your complaint is admissible for the RBI Ombudsman (Level-2).",
+    res = _check(
+        written_complaint_filed=prior_filed and reply_status != "not_filed",
+        bank_complaint_date=complaint_date_str,
+        bank_replied_unsatisfied=replied_unsatisfied,
+        reference_date=reference_date,
     )
+    return res.is_admissible_for_ombudsman, res.message_hi, res.message_en
 
 
 def _slot_order_for(workflow: WorkflowType) -> list[str]:

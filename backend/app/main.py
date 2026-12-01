@@ -194,7 +194,9 @@ async def voice_turn(
     if session.state == FSMState.DIAGNOSE:
         trans = await _PROVIDERS.translator.translate(raw_text, source_lang="hi", target_lang="en")
         rag_query = f"{raw_text} {trans.text}"
-        citations, top_score = _RETRIEVER.retrieve(rag_query)
+        ret_res = _RETRIEVER.retrieve(rag_query)
+        citations = ret_res.citations
+        top_score = ret_res.top_score
     elif session.state == FSMState.SLOT_FILL and session.current_slot:
         repair = await repair_transcript(
             llm=_PROVIDERS.llm,
@@ -312,7 +314,7 @@ async def generate_document(req: GenerateDocRequest):
             detail="Forbidden: Spoken read-back must be confirmed (readback_confirmed=True and state=GENERATE) before document generation.",
         )
 
-    out_dir = settings.EPHEMERAL_DIR / session.session_id
+    out_dir = settings.ARTIFACTS_DIR / session.session_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if session.workflow == WorkflowType.BANK_KYC_UPDATE:
@@ -373,7 +375,7 @@ async def generate_document(req: GenerateDocRequest):
 @app.get("/api/v1/documents/{session_id}/{filename}")
 async def download_document(session_id: str, filename: str):
     safe_name = Path(filename).name
-    target = settings.EPHEMERAL_DIR / session_id / safe_name
+    target = settings.ARTIFACTS_DIR / session_id / safe_name
     if not target.exists():
         raise HTTPException(status_code=404, detail="Document not found or session expired.")
     media = "application/pdf" if safe_name.endswith(".pdf") else "text/plain; charset=utf-8"

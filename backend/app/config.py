@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     DATA_DIR: Path = ROOT_DIR / "data"
     EPHEMERAL_DIR: Path = Path("/tmp/vrc_ephemeral")
+    ARTIFACTS_DIR: Path = ROOT_DIR / "copilot_artifacts"
     CONSENT_LOG_PATH: Path = Path("/tmp/vrc_ephemeral/consent_corrections.jsonl")
 
     REDIS_URL: str = "redis://localhost:6379/0"

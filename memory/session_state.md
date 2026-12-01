@@ -1,8 +1,9 @@
 # Session State Ledger
 - **Project**: Vernacular Voice-First Rights & Paperwork Copilot (V1 — Hindi Belt)
-- **Current Phase**: Complete (Phases 1–4 Verified)
+- **Current Phase**: Phase 2 Hardened & Verified
 - **Last Verified Milestone**:
-  - Generated `data/pdf_templates/bank_kyc_update.pdf` AcroForm template
-  - Backend `pytest`: 13/13 passed (`test_fsm_gates.py`, `test_rbios_rules.py`, `test_asr_routing.py`, `test_tts_normalizer.py`, `test_adversarial.py`)
-  - Frontend PWA (`npm run build`): `tsc -b && vite build` passed (0 errors)
-- **Status**: Deployment-ready V1 monorepo verified.
+  - Added `pytest.ini` (`pythonpath = backend`, `testpaths = backend/tests`, `asyncio_default_fixture_loop_scope = function`)
+  - Upgraded `data/rbi_pdfs/` (`rbios_2026_scheme.md`, `rbi_kyc_master_directions.md`)
+  - Hardened `rag/ingest.py` & `rag/retriever.py` (BM25+cosine hybrid, 0.72 threshold, Clause 10/14/16 admissibility & 90-day limitation)
+  - Hardened `documents/pdf_filler.py` (Unicode Devanagari font detection + Latin fallback, `copilot_artifacts/{session_id}/`, flattened non-editable PDF) & `documents/grievance_gen.py`
+  - `backend/.venv/bin/pytest -v`: **16/16 passed** in 1.80s

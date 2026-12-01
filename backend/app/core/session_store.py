@@ -78,10 +78,11 @@ class EphemeralSessionStore:
             self._memory.pop(session_id, None)
             deleted = True
 
-        session_dir = settings.EPHEMERAL_DIR / session_id
-        if session_dir.exists():
-            shutil.rmtree(session_dir, ignore_errors=True)
-            deleted = True
+        for base_dir in (settings.EPHEMERAL_DIR, settings.ARTIFACTS_DIR):
+            session_dir = base_dir / session_id
+            if session_dir.exists():
+                shutil.rmtree(session_dir, ignore_errors=True)
+                deleted = True
         return deleted
 
 

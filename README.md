@@ -14,16 +14,16 @@ A voice-first, elder-friendly banking & civic paperwork copilot for Indian citiz
    - Returns `403 Forbidden` unless `session.readback_confirmed is True` and `session.state == "GENERATE"`.
    - Supports single-field edits (`POST /api/v1/edit-field`) without restarting the flow.
 4. **Zero-Hallucination Legal Grounding (`backend/app/rag/`)**
-   - Retrieves RBI RB-IOS 2026 & KYC Master Direction clauses with mandatory citations (`document_name`, `clause_id`, `effective_date`).
+   - Hybrid BM25 + cosine retrieval over `data/rbi_pdfs/rbios_2026_scheme.md` & `rbi_kyc_master_directions.md` with mandatory citations (`document_name`, `clause_id`, `effective_date`).
    - Triggers safe refusal directing users to their bank branch or RBI Toll-Free `14448` if top retrieval score `< 0.72`.
-   - Enforces RB-IOS Clause 10/16 admissibility (prior bank complaint + 30-day wait before Level-2 Ombudsman escalation).
+   - Enforces RB-IOS 2026 Clause 10/14/16(1) admissibility (prior written bank complaint + 30-day wait before `LEVEL_2_RBI_OMBUDSMAN`, ₹3 lakh compensation cap, and 90-day statutory limitation warning).
 5. **Ephemeral Citizen Data (`backend/app/core/session_store.py`)**
    - Strict `24h` (`86400s`) Redis TTL auto-purge (with in-memory fallback) and immediate `DELETE /api/v1/session/{session_id}` wipe.
 
 ## Supported V1 Workflows
 
-- **Bank KYC / Senior Citizen Update Form**: Generates a flattened, print-ready AcroForm PDF (`PyMuPDF`) from `data/pdf_templates/bank_kyc_update.pdf`.
-- **RB-IOS 2026 Banking Grievance Drafter**: Generates formal English & Hindi Level-1 (Bank Branch) or Level-2 (RBI Ombudsman) complaint letters + PDF + 30-second spoken submission checklist (`Jinja2` + `PyMuPDF`).
+- **Bank KYC / Senior Citizen Update Form**: Generates a flattened, non-editable AcroForm PDF (`PyMuPDF`) under `copilot_artifacts/{session_id}/` from `data/pdf_templates/bank_kyc_update.pdf`, with Unicode Devanagari font detection and clean Latin transliteration fallback.
+- **RB-IOS 2026 Banking Grievance Drafter**: Generates formal English & plain-Hindi `LEVEL_1_BANK_BRANCH` or `LEVEL_2_RBI_OMBUDSMAN` complaint letters + PDF + TTS-normalized 30-second spoken document checklist (`Jinja2` + `PyMuPDF`).
 
 ## Monorepo Structure
 
@@ -71,8 +71,9 @@ Open `http://localhost:5173`.
 
 ### 4. Run Automated Tests
 ```bash
-PYTHONPATH=backend backend/.venv/bin/pytest -v -p no:cacheprovider backend/tests
+backend/.venv/bin/pytest -v
 ```
+*(Configured via `pytest.ini` with `pythonpath = backend` and `testpaths = backend/tests`.)*
 
 ### 5. Docker Compose
 ```bash
