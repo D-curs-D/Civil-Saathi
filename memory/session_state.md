@@ -1,9 +1,8 @@
 # Session State Ledger
 - **Project**: Vernacular Voice-First Rights & Paperwork Copilot (V1 — Hindi Belt)
-- **Current Phase**: Phase 2 Hardened & Verified
+- **Current Phase**: Ready for Launch / Evaluation
 - **Last Verified Milestone**:
-  - Added `pytest.ini` (`pythonpath = backend`, `testpaths = backend/tests`, `asyncio_default_fixture_loop_scope = function`)
-  - Upgraded `data/rbi_pdfs/` (`rbios_2026_scheme.md`, `rbi_kyc_master_directions.md`)
-  - Hardened `rag/ingest.py` & `rag/retriever.py` (BM25+cosine hybrid, 0.72 threshold, Clause 10/14/16 admissibility & 90-day limitation)
-  - Hardened `documents/pdf_filler.py` (Unicode Devanagari font detection + Latin fallback, `copilot_artifacts/{session_id}/`, flattened non-editable PDF) & `documents/grievance_gen.py`
-  - `backend/.venv/bin/pytest -v`: **16/16 passed** in 1.80s
+  - Generated 10-slide 16:9 plain-text PDF presentation (`docs/Vernacular_Rights_Copilot_Presentation.pdf`, 70KB, 0 links/XObjects)
+  - Configured `docker-compose.yml` exposing React PWA on port `3000:3000` via Nginx proxy with zero secret keys required (`PROVIDER_MODE=mock`)
+  - `backend/.venv/bin/pytest -v`: **16/16 passed** (`2.67s`)
+  - `npm --prefix frontend run build`: `tsc -b && vite build` passed (`488ms`)
